@@ -1,1 +1,1 @@
-__input_system_tick();
+input_lite_tick();
