@@ -33,23 +33,25 @@ function nes_colors()
 
 function draw_text_outline(text_x, text_y, out_color, text_color, String)
 {
-	storedcolor = draw_get_color()
-	
-	draw_set_color(argument2)
-	draw_text_scribble(argument0 - 1, argument1, argument4)
-	draw_text_scribble(argument0 - 1, argument1 - 1, argument4)
-	draw_text_scribble(argument0 - 1, argument1 + 1, argument4)
-	draw_text_scribble(argument0, argument1 - 1, argument4)
-	draw_text_scribble(argument0, argument1 + 1, argument4)
-	draw_text_scribble(argument0 - 1, argument1, argument4)
-	draw_text_scribble(argument0 + 1, argument1, argument4)
-	draw_text_scribble(argument0 + 1, argument1 + 1, argument4)
-	draw_text_scribble(argument0 + 1, argument1 - 1, argument4)
-	
-	draw_set_color(argument3)
-	draw_text_scribble(argument0, argument1, argument4)
-	
-	draw_set_color(storedcolor)
+	// The engine's own draw_text is far cheaper than Scribble, which is only needed for tags such as button pictures.
+	var _text = string(String);
+	var _plain = string_pos("[", _text) == 0;
+	var _previous = draw_get_color();
+	for (var i = 0; i < 9; i++)
+	{
+		var _x = text_x, _y = text_y;
+		if (i < 8)
+		{
+			draw_set_color(out_color);
+			var _around = (i < 4) ? i : i + 1; // the 3 by 3 square without its middle
+			_x += (_around mod 3) - 1;
+			_y += (_around div 3) - 1;
+		}
+		else draw_set_color(text_color);
+		if (_plain) draw_text(_x, _y, _text);
+		else draw_text_scribble(_x, _y, _text);
+	}
+	draw_set_color(_previous);
 }
 
 function deactivate()
